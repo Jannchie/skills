@@ -1,162 +1,118 @@
 ---
 name: pr-writing
-description: 起草或重写 GitHub Pull Request 描述与标题，包括 bug 修复、安全修复、新功能、重构、依赖升级、回滚等场景，以及发布评审说明和面向评审者的变更摘要。用户提到"写 PR""PR 描述""PR body""review notes"时适用。
+description: Draft or rewrite GitHub Pull Request titles and descriptions — bug fixes, security fixes, features, refactors, dependency upgrades, rollbacks, plus release review notes and reviewer-facing change summaries. Use when the user mentions "写 PR", "PR 描述", "PR body", "review notes".
 ---
 
 # PR Writing
 
-PR 描述回答两个问题：**改了什么**、**为什么改**。diff 已回答"逐行怎么改"，描述不复述。
+A PR description answers **what changed** and **why**; the diff already answers "how, line by line" — never restate it. Two tests apply to every sentence:
 
-两条贯穿全文的判据：
+- Necessity: if deleted, does the reviewer lose judgment input? Keep. Only completeness? Cut.
+- Readability: understandable without opening any source file? If not, raise the abstraction level.
 
-- **必要性**：删掉这句，评审者是否损失判断依据？损失则保留，只损失完整性则删。
-- **可读性**：评审者不打开任何源文件，能否读懂？不能则抬高抽象层级。
+## Title
 
-## 标题
+`<type>(<scope>): <subject>`, always English even when the body is Chinese — full rules in the `commit-writing` skill. Two PR-specific rules: the title alone must let a reviewer decide whether to open the PR (`update auth` fails, `fix(auth): race condition in token refresh under concurrent login` passes), and neither title nor branch name carries provenance (`feat/billing-record-edits`, not `codex/...` or `[agent] ...`).
 
-`<type>(<scope>): <subject>`，始终英语，正文中文也一样。type / scope / subject 的完整规则见 `commit-writing` skill；破坏性变更加 `!`，迁移方式写进正文。PR 标题额外两条：
+## Body language
 
-- 判据：只看标题能否决定要不要点开。`update auth` 不能，`fix(auth): race condition in token refresh under concurrent login` 能。
-- 标题与分支名不含制作来源：`feat/billing-record-edits`，不是 `codex/...`、`[agent] ...`。
+Match the author's past PRs in this repo (`gh pr list --author @me --state all --limit 10`); else recently merged PRs; else English. Commands, paths, API names stay verbatim.
 
-## 语言
-
-正文语言取自作者在本仓库的历史 PR（`gh pr list --author @me --state all --limit 10`）；无历史则取最近合入的 PR；仍无法判定用英语。命令、路径、接口名不翻译。
-
-## 正文结构
+## Body structure
 
 ```markdown
 ## AS IS
 
-- <当前行为 / 缺失能力>
-- <触发条件或业务影响，仅当 diff 看不出时>
+- <current behavior / missing capability>
+- <trigger or business impact, only when the diff can't show it>
 
 ## TO BE
 
-- <改后行为>
-- <影响范围 / 兼容性 / 迁移，仅当评审者需要据此判断风险时>
+- <behavior after the change>
+- <blast radius / compatibility / migration, only when the reviewer judges risk by it>
 ```
 
-两个一级小节，唯一例外是修复类 PR 末尾的「引入来源」。不新增 Background、Motivation、Implementation、Validation、Future Work，除非用户或模板要求。
+Two sections; the only addition is "Introduced by" on fix PRs. No Background / Motivation / Implementation / Validation / Future Work unless the user or a template demands it.
 
-- 每段 1-3 条，一条一个事实。AS IS 只描述现状，方案归 TO BE。
-- 验证段默认不写。仅当用户要求、模板强制、或验证结果影响发布决策时，写成短条目。
-- 删填充词（"同时"、"另外"、"为了"、"本 PR"），不删具体信息。具体的长条目优于抽象的短条目。
-- 动词与 diff 对齐：替换旧方案用 replace 不用 add；重命名、边界整理注明是替换的伴随项。
-- diff 体量异常时给出原因，例如旧命名或旧数据形状已渗透到 DB、worker、API、SDK 各层。
-- 动机以用户陈述的事实为准，不用推测替代。
-- 不写制作过程（工具、迭代次数、AI 参与），除非它就是 PR 的改动对象。
+- 1–3 bullets per section, one fact each. AS IS describes state only; solutions belong to TO BE.
+- No validation section by default — only when requested, template-mandated, or the result gates the release.
+- Cut filler words, never concrete facts. A specific long bullet beats an abstract short one.
+- Verbs match the diff: replacing an old approach is "replace", not "add"; renames and boundary cleanups are noted as companions of the replacement.
+- If the diff is unusually large, say why (e.g. the old naming had leaked into DB, workers, API, SDK).
+- Motivation comes from facts the user stated, never from speculation.
+- No production process (tools, iteration count, AI involvement) unless it is itself what the PR changes.
 
-## 抽象层级
+## Abstraction level
 
-**默认读者不打开任何源文件。** 条目只用外部可观察的事实：什么场景下、谁看到什么。实现机制默认不披露。
+**The default reader opens no source file.** Bullets state externally observable facts: in what scenario, who sees what.
 
-| 层级 | 例子 | 判定 |
-|---|---|---|
-| 评价层 | "优化了 token 刷新逻辑" | 太高：只有结论，没有行为 |
-| **行为层** | "并发登录时会签发多份有效 token，被替换的旧 token 5 分钟内仍可用" | 正确 |
-| 机制层 | "在 `refresh.ts` 里加了 `SETNX` 锁" | 太低：要求读者读代码 |
+- Verdict level ("improved token refresh logic") — too high: conclusion without behavior.
+- Behavior level ("concurrent logins mint multiple valid tokens; replaced ones stay usable for 5 min") — right.
+- Mechanism level ("added a `SETNX` lock in `refresh.ts`") — too low: requires reading code.
 
-**判据**：遮住 diff、且不打开任何源文件，这条是否仍然成立且可懂。
+Test: cover the diff, open no file — does the bullet still hold and read? Easily missed under this test: database object names, constraint names, migration IDs, internal error codes and exception names are implementation details just like file and function names. Write them only when the reviewer must act on them (run a migration by hand, audit live data), with one line on what they mean. Contracts are fine: user-visible endpoints, command names, config keys. Mechanism gets one sentence only when it changes the risk picture.
 
-这条判据下容易漏掉的一类：**数据库对象名、约束名、迁移 ID、内部错误码与异常名**，和文件名、函数名一样属于实现细节。工程惯例通常会写它们，这里不写——除非评审者要据此动手（手工执行迁移、核查线上数据），且附一句它意味着什么。
+- "improved error handling" → "sync now retries 3 times then fails loudly when the remote resource is gone, instead of silently skipping"
+- "improved query performance" → "search drops from ~2s to ~200ms at 100k records"
+- "changed `uq_x_y` to `DEFERRABLE INITIALLY DEFERRED`" → "term uniqueness is now checked at save time; transient duplicates while editing no longer count as conflicts"
 
-可写的是契约而非实现：用户可见的接口路径、命令名、配置项。机制只在它改变风险判断时用一句话概括，不展开原理。
+## Introduced by (required on fix PRs)
 
-- "优化了错误处理" → "同步遇到远端资源已删除时，重试 3 次后显式报错，不再静默跳过"
-- "统一了数据口径" → "报表页和导出 CSV 的营收都按下单时间聚合（原导出按支付时间）"
-- "提升了查询性能" → "搜索在 10 万条数据规模下从 ~2s 降到 ~200ms"
-- "把 `uq_x_y` 改为 `DEFERRABLE INITIALLY DEFERRED`" → "术语唯一性改在保存完成时校验，编辑过程中的临时重复不再被判为冲突"
-
-## 引入来源（修复类 PR 必写）
-
-`fix` / `revert` / 安全修复交代是哪次改动让行为开始坏的。用途：确定受影响的已发布版本、是否 backport、有无存量脏数据。
-
-位置在 TO BE 之后、issue 引用之前的独立小节。它是溯源结论而非现状，并入 AS IS 会与"现在哪里坏了"混层。
+`fix` / `revert` / security PRs name the change that broke the behavior — it determines affected released versions, backport need, and residual bad data. Own section after TO BE, before issue refs (it is a provenance conclusion, not current state):
 
 ```markdown
-## 引入来源
+## Introduced by
 
-- <short-sha> (#PR, YYYY-MM-DD) <做了什么>，此后 <什么场景下的行为开始坏>。
+- <short-sha> (#PR, YYYY-MM-DD) <what it did>; since then <which scenario breaks>.
 ```
 
-sha 与 PR 号是溯源必需标识，不受代码引用限制；条目仍停在行为层——说那次改动让什么场景坏了，不说它改了哪个文件。可再加一条潜伏时长与未被发现的原因（触发路径窄、无测试覆盖）。
+Sha and PR number are required identifiers, exempt from the no-code-references rule; the bullet still stays at behavior level. Optionally add dormancy time and why it went unseen (narrow trigger path, no test coverage).
 
-定位手段：
+Locating it:
 
-- `git log -S '<代码片段>' --all`：某段逻辑或某个约束的引入点，不受后续格式化与搬运影响，优于 `git blame`。
-- `git log --diff-filter=A -- <path>`：文件（迁移、配置）的首次加入。**不加 `--follow`**——重命名跟踪会串到无关文件的历史。
-- 行为可复现但改动定位不到：`git bisect`。
+- `git log -S '<code fragment>' --all` — where a piece of logic first appeared; survives reformatting and moves, beats `git blame`.
+- `git log --diff-filter=A -- <path>` — first addition of a file (migration, config). No `--follow`: rename tracking bleeds into unrelated history.
+- Behavior reproducible but change unlocatable: `git bisect`.
 
-两个判定陷阱：
+Two traps:
 
-- **引入 ≠ 显形**。缺陷常由两次改动组合产生：一方写法长期无害，直到另一方改了 schema、默认值或时序才触发。此时两个 commit 都点名并说明是组合。只做重命名或搬文件的 commit 不是来源，即使报错信息里出现的是它引入的新名字。
-- 定位不到写"未能定位到引入 commit"。挑一个相关度高的顶替会误导 backport 范围。
+- Introduction is not manifestation. Defects are often a combination: one side harmless for months until the other changes a schema, default, or timing — name both commits and say it is the combination. A commit that only renames or moves files is not the source, even when the error message shows the name it introduced.
+- If unlocatable, write "could not locate the introducing commit". A plausible stand-in misleads the backport scope.
 
-## 关联 issue / 工单
+## Linked issues
 
-置于正文末尾，每个引用单独一个列表条目——GitHub 仅在条目中把 `#123` 展开为标题，行内只显示编号；cross-repo `owner/repo#123` 与外部工单（Linear、JIRA、Sentry）同理。
+At the end of the body, one list item per reference — GitHub expands `#123` to its title only in a list item, not inline; same for cross-repo `owner/repo#123` and external trackers (Linear, JIRA, Sentry).
 
 ```markdown
 - resolves #123
 - refs JIRA-4567
 ```
 
-`resolves` / `fixes` / `closes` 在 merge 时关闭 issue，仅用于真正解决它的 PR；部分推进或仍有后续工作用 `refs`。一条不放两个编号，否则丢预览。
+`resolves` / `fixes` / `closes` auto-close the issue on merge — only for the PR that fully solves it; partial progress or follow-up pending uses `refs`. One reference per item, or the preview is lost.
 
-## 场景变体
+## Variants
 
-骨架不变，替换两段的内涵：
+Same skeleton, different content. Feature: missing capability and current workaround → shape, entry point, usage. Refactor: observable costs of the current structure (duplication, coupling, untestable boundaries) → how the new one removes them. Dependency upgrade: concrete problems of the old version (CVE, deprecated API, known bug) → changed interfaces, callers to adapt. Rollback: what broke, when, how it was found → version reverted to, follow-up fixes needed.
 
-| 场景 | AS IS | TO BE |
-|---|---|---|
-| 新功能 | 缺少 X 能力，调用方当前只能 Y | 新能力的形状、入口、用法 |
-| 重构 | 当前结构的可观察代价（重复、耦合点、难测的边界） | 新结构如何消除这些代价 |
-| 依赖升级 | 旧版本的具体问题（CVE 编号、弃用 API、已知 bug） | 变化的接口、需适配的调用方 |
-| 紧急回滚 | 引入了什么问题、何时、如何发现 | 回退到的版本、需要的后续修复 |
+A diff readable in 5 seconds (typo, lockfile, one config value, pure style) gets one sentence, no skeleton.
 
-README、typo、lockfile、单个配置值、纯样式这类 5 秒可读懂的 diff，一句话说明，不套结构。
-
-## 完整示例
+## Example
 
 > **Title**: `fix(auth): race condition in session-token refresh under concurrent login`
 >
 > ## AS IS
 >
-> - 并发登录触发多次 token 刷新时，每个请求各自生成新 token。
-> - 被替换的旧 token 仍有 5 分钟有效期，存在会话劫持窗口。
+> - Concurrent logins each trigger a refresh and each mint their own token.
+> - Replaced tokens stay valid for 5 minutes — a session-hijack window.
 >
 > ## TO BE
 >
-> - 并发刷新只保留一份有效 token，后到的请求复用它。
-> - 旧 token 即时失效，不再有残留窗口。
+> - Concurrent refreshes converge on one valid token; later requests reuse it.
+> - Old tokens are invalidated immediately; no residual window.
 >
-> ## 引入来源
+> ## Introduced by
 >
-> - `3f9c1ab` (#712, 2025-03-05) 把刷新从单点改为每请求各自签发，此后并发登录才会产生多份有效 token。潜伏 4 个月，仅同秒并发登录触发，无测试覆盖。
->
-> ---
+> - `3f9c1ab` (#712, 2025-03-05) moved refresh from a single point to per-request minting; since then concurrent logins produce multiple valid tokens. Dormant 4 months: only same-second logins trigger it, no test coverage.
 >
 > - resolves #842
 > - refs SEC-431
-
-## 发出前检查
-
-- 不打开任何源文件，每条是否仍可读懂，是否含场景与可观察结果？
-- 是否出现文件名、函数名、数据库对象名、迁移 ID、内部异常名等实现细节？评审者需要据此动手吗？不需要就删。
-- 是否有无法证伪的评价词（显著、大幅、全面、优化了）？替换为数字或具体行为，否则删除。
-- 每段是否仍在 1-3 条内？是否混入了未被要求的验证段、Background、Future work？
-- 修复类 PR 是否有「引入来源」？点名的是行为变坏的那次改动，还是只做了重命名的那次？
-- 关联 issue 是否为列表条目而非行内提及？
-- 标题是否为 `type(scope): subject`、≤ 70 字符、单独可判断是否点开？
-
-## 失败模式
-
-| 症状 | 成因 | 处理 |
-|---|---|---|
-| 评审者追问"这会影响 X 吗" | AS IS 缺触发条件 | 细化到输入、状态、权限层级 |
-| 需与 diff 来回对照才能读懂 | TO BE 停在代码层 | 上移到行为层，去掉文件名 |
-| 通篇形容词、无法证伪 | 缺量化与代价 | 用数字和接口名替换形容词，补一句代价 |
-| AS IS 与 TO BE 内容互渗 | 问题与方案未分离 | 现状归 AS IS，改动归 TO BE |
-| 评审者判断不出风险 | 未交代 blast radius | 说明影响边界、兼容性、迁移需求 |
-| 描述长于 diff | 混入背景、思路、迭代过程 | 删元信息与过程，只留状态对比 |
