@@ -10,6 +10,9 @@ Personal skill collection for reusable Codex workflows.
 - `pnpm-monorepo-trusted-publishing`
   Set up and debug pnpm workspace monorepo releases to npm with GitHub Actions, Trusted Publisher, and provenance.
 
+- `ppo-design-principles`
+  Design or review PPO training setups for simulation competitions and game agents around six scale-first principles (environment, action space, observation/features, model, reward, opponent), plus stabilization tips (BC init, Net2Net, batch/env count, ref KL, entropy). Content in Chinese.
+
 - `pr-writing`
   Draft or rewrite GitHub PR descriptions. Defaults to an AS IS / TO BE structure so reviewers can quickly tell what is broken today and what this PR changes, with variants for features, refactors, dependency bumps, and rollbacks.
 
