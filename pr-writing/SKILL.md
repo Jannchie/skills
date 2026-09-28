@@ -10,6 +10,14 @@ A PR description answers **what changed** and **why**; the diff already answers 
 - Necessity: if deleted, does the reviewer lose judgment input? Keep. Only completeness? Cut.
 - Readability: understandable without opening any source file? If not, raise the abstraction level.
 
+## Register
+
+Formal, objective, declarative — a technical record, not a conversation. Applies to titles, bodies and review notes in every language.
+
+- No conversational tone or warmth: drop "just", "simply", "basically", "pretty much", "we'll", "you can now…". In Chinese bodies, write 书面语: 「……与世界地图上的对应地点同步」, not 「……都从世界地图带过来」; 「根据鼠标停留位置显示对应要素的详细信息」, not 「鼠标停在上面就显示指着的是什么」.
+- No coined abbreviations or compressed shorthand (「纯地形晕渲」 → 「仅含地形晕渲的底图」); established domain terms are fine.
+- No incidental facts unrelated to the change (runtime environment, "no backend needed", tooling trivia).
+
 ## Title
 
 `<type>(<scope>): <subject>`, always English even when the body is Chinese — full rules in the `commit-writing` skill. Two PR-specific rules: the title alone must let a reviewer decide whether to open the PR (`update auth` fails, `fix(auth): race condition in token refresh under concurrent login` passes), and neither title nor branch name carries provenance (`feat/billing-record-edits`, not `codex/...` or `[agent] ...`).
