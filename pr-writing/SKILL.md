@@ -40,7 +40,7 @@ Match the author's past PRs in this repo (`gh pr list --author @me --state all -
 - <blast radius / compatibility / migration, only when the reviewer judges risk by it>
 ```
 
-Two sections; the only addition is "Introduced by" on fix PRs. No Background / Motivation / Implementation / Validation / Future Work unless the user or a template demands it.
+Two sections; the only additions are "Introduced by" on fix PRs and a before/after comparison on PRs that change what users see (see Screenshots). No Background / Motivation / Implementation / Validation / Future Work unless the user or a template demands it.
 
 - 1–3 bullets per section, one fact each. AS IS describes state only; solutions belong to TO BE.
 - No validation section by default — only when requested, template-mandated, or the result gates the release.
@@ -86,6 +86,28 @@ Two traps:
 
 - Introduction is not manifestation. Defects are often a combination: one side harmless for months until the other changes a schema, default, or timing — name both commits and say it is the combination. A commit that only renames or moves files is not the source, even when the error message shows the name it introduced.
 - If unlocatable, write "could not locate the introducing commit". A plausible stand-in misleads the backport scope.
+
+## Screenshots (visible UI changes)
+
+A PR that changes layout, styling or on-screen wording carries a before/after comparison after TO BE. The reviewer judges the change from the images, so each pair must isolate the change:
+
+- Same data, same account, same steps, same viewport for both shots; capture "before" from the base branch (or with the changed files checked out from it) and "after" from the PR head.
+- Crop to the region that changed (an element screenshot, not the whole window) and pick the screen where the difference is largest.
+- Wait for a settled state. A blank thumbnail, spinner or half-loaded list in one shot and not the other reads as part of the change; retake instead of explaining it.
+- No real names, emails or client material: sign in with a neutral test account (media previews may burn the viewer's address into the image) and use seed or fictional data.
+- Quantize flat UI captures to 256 colors; lossless PNGs cost ~3× for no visible gain.
+
+Lay the pairs out as a table, one row per screen:
+
+```markdown
+## Comparison
+
+| | Before | After |
+|---|---|---|
+| <screen / state> | ![before](<url>) | ![after](<url>) |
+```
+
+Host images outside the feature branch so they never enter the merged history: drag them into the PR on github.com, or, from the CLI, commit them to a dedicated orphan branch (e.g. `pr-assets`, one directory per PR) and link by commit SHA — `https://github.com/<owner>/<repo>/blob/<sha>/<path>?raw=true` — so later pushes to that branch never change a published PR. In a private repository these links render only for viewers with access, which is the intended audience.
 
 ## Linked issues
 
