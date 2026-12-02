@@ -7,6 +7,9 @@ Personal skill collection for reusable Codex workflows.
 - `commit-writing`
   Write Conventional Commits–conformant git commit messages. Keeps the subject tight, only adds a body when the diff alone can't explain intent, and guides splitting working trees into reviewable / revertable commits.
 
+- `demo-recording`
+  Record a web app walkthrough as a 60fps mp4 with Playwright: an eased arrow cursor, per-scene captions, optional auto-zoom that follows clicks, and an optional backdrop frame. Includes a recorder library and a scene template. Content in Chinese.
+
 - `pnpm-monorepo-trusted-publishing`
   Set up and debug pnpm workspace monorepo releases to npm with GitHub Actions, Trusted Publisher, and provenance.
 
