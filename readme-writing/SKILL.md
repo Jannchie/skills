@@ -1,128 +1,132 @@
 ---
 name: readme-writing
-description: Write or rewrite a project README that converts a 10-second visitor into a user. Use when the user asks to write/rewrite/improve a README, mentions "写 README", "README 写作", "项目说明", or wants a README generated from existing code or notes. Front-loads identity → value → minimum-runnable example; cuts marketing fluff, premature API dumps, and decorative TOCs.
+description: Writes or rewrites a project README for a visitor who decides in ten seconds whether to keep reading. Puts identity, the reason to choose the project and a minimal runnable example first, and moves API dumps, marketing language and decoration out. Use when the user asks to write, rewrite, shorten or review a README, wants one generated from existing code or notes, or mentions "写 README", "README 写作", "项目说明".
 ---
 
-# README 写作
+# README Writing
 
-读者是 10 秒内决定要不要继续看的访客，不是已被说服的用户。每一行回答「我为什么还在读」；前三屏决定一切。
+The reader is a visitor deciding within ten seconds whether to keep reading, not a user who is already convinced. Every line has to answer "why am I still reading"; the first three screens decide the outcome.
 
-## README 骨架
+## Before writing
 
-按从上到下顺序。可选块没素材就跳过，不要硬凑。
+Read the project before describing it: the manifest (`package.json`, `pyproject.toml`, `Cargo.toml`…), the entry points, the existing README and any docs. Identify from them what the project does in one verb and one object, what a user would otherwise use instead, and the shortest real task it completes. When the quick-start example can be run, run it; an example that fails on first copy costs more trust than a missing one.
 
-**居中视觉块**（仅当有 icon / logo 时启用，用 `<p align="center">` 包裹整块）：
+## Skeleton
 
-- icon / logo（单张、紧凑）
-- H1 项目名
-- badge 行
-- 可选 demo 截图 / GIF / asciinema
+Top to bottom. An optional block with no material is skipped, never padded.
 
-无 icon 时全部左对齐，跳过居中包裹。
+**Centered visual block** — only when the project has an icon or logo; wrap the whole block in `<p align="center">`:
 
-**正文**（左对齐）：
+- icon or logo (one image, compact)
+- H1 project name
+- badge row
+- optional demo screenshot, GIF or asciinema
 
-- **简介**：一句话身份（`项目名 + 动词 + 对象`，不要 "modern / blazing-fast" 形容词）+ 为什么用它（回答「我已经有 X，凭什么换」），合计 3–5 行
-- **安装**：一条命令；多平台 / 多语言分列
-- **快速上手**：最小可跑的真实场景，目标 5 行内（必需的 import / context 不计入，做不到说明示例选错了）
-- **常用用法**：2–4 个真实场景，不是 API 穷举
-- **配置 / API**：链接到独立文档，README 留 ~5 个最常用入口
-- **License**：一行
+Without an icon, everything is left-aligned and the centered wrapper is dropped.
 
-**底部一行**：FAQ / Roadmap / Contributing / Changelog 链接，全部外链。
+**Body** (left-aligned):
 
-## 读者最小信息量
+- **Introduction**: a one-sentence identity (`name + verb + object`, without adjectives such as "modern" or "blazing-fast") plus the reason to use it, answering "I already have X, why switch". 3–5 lines in total.
+- **Install**: one command; separate lines per platform or language when there are several.
+- **Quick start**: the smallest real scenario that runs, aimed at 5 lines (required imports and context excluded). If that is not reachable, the example was chosen badly.
+- **Common usage**: 2–4 real scenarios, not an API enumeration.
+- **Configuration / API**: a link to standalone documentation; the README keeps about 5 of the most used entry points.
+- **License**: one line.
 
-每一句话问：删了读者损失什么？
+**Bottom line**: links to FAQ, Roadmap, Contributing and Changelog, all external to the README.
 
-- 损失「能不能用」→ 留
-- 损失「适不适合我」→ 留
-- 损失「作者很认真的感觉」→ 删
-- 损失「与项目能力无关的附带说明」→ 删
+## What each sentence must earn
 
-## 语体
+For every sentence, ask what the reader loses if it is deleted:
 
-README 是技术文档，用书面、客观的陈述句，不追求亲切感。
+- "Whether I can use it" → keep.
+- "Whether it fits my case" → keep.
+- "The impression that the author worked hard" → cut.
+- "A side note unrelated to what the project can do" → cut.
 
-- 不用口语：「就能」「一路长到」「带过来」「不挪」「来龙去脉」这类说法换成准确的书面表述
-  - ❌ 在「世界地点」里选一座城，它的名字、规模、河流来向、海岸、山地和气候都从世界地图带过来
-  - ✅ 在「世界地点」中选择城镇后，其名称、规模、河流来向、海岸、山地与气候与世界地图上的对应地点同步
-  - ❌ 鼠标停在地图上，显示指着的是什么
-  - ✅ 根据鼠标停留位置显示对应要素的详细信息
-- 不用自造的压缩说法：「纯地形晕渲」→「仅含地形晕渲的底图」。领域术语照用，临时缩略展开写
-- 不写与项目能力无关的附带信息，例如「纯前端运行，不需要后端和 API key」；除非这正是与替代品的关键差异
-- 多语言版本同一标准：英文不用 just / simply / you'll / pretty much 等口语词；日文统一用书面体，不用口语终助词
+## Register
 
-## 示例：真实 vs 占位
+A README is technical documentation: written, objective, declarative sentences. It does not aim for warmth.
 
-占位符让读者判断不出适不适合自己。真实示例 = 文档 + 营销 + 烟囱测试。
+- No colloquial phrasing. In Chinese READMEs, spoken forms such as 「就能」「一路长到」「带过来」「不挪」「来龙去脉」 are replaced with precise written ones:
+  - Colloquial: 在「世界地点」里选一座城，它的名字、规模、河流来向、海岸、山地和气候都从世界地图带过来
+  - Written: 在「世界地点」中选择城镇后，其名称、规模、河流来向、海岸、山地与气候与世界地图上的对应地点同步
+  - Colloquial: 鼠标停在地图上，显示指着的是什么
+  - Written: 根据鼠标停留位置显示对应要素的详细信息
+- No coined compressions: 「纯地形晕渲」 → 「仅含地形晕渲的底图」. Domain terms are used as they are; ad-hoc abbreviations are spelled out.
+- No incidental facts unrelated to capability, such as "runs entirely in the browser, no backend or API key needed" — unless that is the key difference from the alternatives.
+- The same standard holds in every language: English drops "just", "simply", "you'll", "pretty much"; Japanese uses written style throughout, without colloquial sentence-final particles.
 
-- 占位：`client.do_thing(YOUR_API_KEY, "your_data_here")`
-- 真实：`client.translate("Hello", target="ja")  # → "こんにちは"`
+## Examples: real, not placeholder
 
-## 段落：臃肿 vs 精简
+A placeholder gives the reader nothing to judge fit by. A real example is documentation, a sales argument and a smoke test at once.
 
-臃肿版：
+- Placeholder: `client.do_thing(YOUR_API_KEY, "your_data_here")`
+- Real: `client.translate("Hello", target="ja")  # → "こんにちは"`
+
+## Paragraphs: bloated and lean
+
+Bloated:
 
 > Welcome to FooLib! 🎉 FooLib is a modern, blazing-fast, developer-friendly library for parsing configuration files. Born out of our team's frustration with existing tools, FooLib aims to provide a delightful experience for developers of all skill levels. Whether you're building a small CLI or a large distributed system, FooLib has you covered.
 
-精简版：
+Lean:
 
 > FooLib parses YAML / TOML / JSON configs into typed structs. Faster than PyYAML on files > 10MB, and unlike Dynaconf it has no runtime env-var magic — what you load is what you get.
 
-差异：身份明确（动词 + 对象）、给出两个真实痛点 + 已知替代对照、零形容词堆、零迎宾语。
+The lean version states the identity with a verb and an object, gives two real pain points against named alternatives, and carries no adjective pile and no greeting.
 
-## 不要放进 README 的东西
+## What stays out of the README
 
-**装饰类**：
+**Decoration**
 
-- Badge 海洋。最多 3–4 个，每个回答一个具体问题（build / version / license / downloads）；Stars badge、"made with love"、"PRs welcome" 全删
-- Emoji。小节标题前缀（🚀 Quick Start、📦 Install）、feature 列表的 ✅ / ❌、装饰性的 ✨ 全不用，用纯文本 bullet 即可。例外：项目本身就是 emoji / 字符 / 角色相关工具
-- ASCII 艺术、分隔线、装饰横幅
+- A wall of badges. At most 3–4, each answering one concrete question (build, version, license, downloads). Stars badges, "made with love" and "PRs welcome" go.
+- Emoji: section-title prefixes (🚀 Quick Start, 📦 Install), ✅ / ❌ in feature lists, decorative ✨. Plain-text bullets do the job. The exception is a project that is itself about emoji, characters or glyphs.
+- ASCII art, divider lines, decorative banners.
 
-**应外链的文档类**：
+**Documentation that belongs elsewhere**
 
-- API 全集 → docs 站 / `docs/` / docstring
-- 完整配置参考 → 独立文档
-- 架构图谱 → `ARCHITECTURE.md`
-- 路线图细节 → `ROADMAP.md`
-- 贡献指南正文 → `CONTRIBUTING.md`
-- 变更历史 → `CHANGELOG.md`
+- Full API listing → docs site, `docs/`, docstrings
+- Full configuration reference → standalone document
+- Architecture → `ARCHITECTURE.md`
+- Roadmap detail → `ROADMAP.md`
+- Contribution guide → `CONTRIBUTING.md`
+- Change history → `CHANGELOG.md`
 
-**套话与冗余**：
+**Boilerplate and redundancy**
 
-- "Welcome to..." / "Thanks for checking out..."
-- "This project was born out of..."（项目起源放博客）
-- 复述 install 命令做了什么
-- "Feel free to open an issue"（GitHub 已经有按钮）
-- 每个特性都配一段散文（应该是 bullet）
+- "Welcome to…" / "Thanks for checking out…"
+- "This project was born out of…" (the origin story goes in a blog post)
+- An explanation of what the install command does
+- "Feel free to open an issue" (GitHub already has the button)
+- A prose paragraph per feature (features are bullets)
 
-判断标准：第一次来的访客不需要的东西就不放。
+The criterion throughout: if a first-time visitor does not need it, it is not in the README.
 
-## 变体与例外
+## Variants and exceptions
 
-- **多语言**：面向中文用户时 README 中文，配 `README.en.md`，互相在顶部链接。命令、路径、API 名不翻译
-- **极小库**（≤ 10 个 API / 单文件）：可以在 README 完整列 API，不强制拆 `docs/`
-- **企业 / 合规**：可保留 disclaimer / 法律声明块，但放在 License 之后，不放在前三屏
-- **Tutorial / cookbook 类项目**：示例代码比例可远高于普通项目，但「身份 + 价值」开场仍适用
-- **CLI / TUI 工具**：demo 优先用终端 GIF / asciinema；GUI / Web 用截图或短 GIF（< 10s，< 5MB）
+- **Multiple languages**: for a Chinese-speaking audience the README is in Chinese with a `README.en.md` beside it, each linking to the other at the top. Commands, paths and API names are not translated.
+- **Very small library** (≤ 10 APIs or a single file): the README may list the whole API; splitting into `docs/` is not required.
+- **Enterprise / compliance**: a disclaimer or legal block may stay, placed after License and outside the first three screens.
+- **Tutorial / cookbook project**: the share of example code may be far higher than usual; the identity-and-value opening still applies.
+- **CLI / TUI tool**: the demo is a terminal GIF or asciinema. GUI and web projects use a screenshot or a short GIF (< 10 s, < 5 MB).
 
-## 返工诊断
+## Diagnosing feedback
 
-| 反馈 | 违反 | 处理 |
+| Feedback | Cause | Fix |
 |---|---|---|
-| "看不出能干什么" | 缺一句话身份 | 重写简介首句，动词 + 对象说清 |
-| "太长" | API 全集塞进来了 | 拆 `docs/`，README 留入口示例 |
-| "太硬广" | 形容词堆 / 没痛点 | 用具体场景替 "blazing-fast" 类词 |
-| "示例跑不起来" | 占位符 | 换可复制运行的真实片段 |
-| "找不到 install" | 装饰物把前两屏顶下去 | 砍 badge / banner，install 提到前两屏 |
-| "看着很 cheap" | emoji / 装饰横幅 | 全删，用纯文本 |
-| "太白话" / "不够正式" | 口语、亲切口吻、自造缩略 | 按「语体」一节改成书面陈述句 |
+| "I can't tell what it does" | No one-sentence identity | Rewrite the first sentence of the introduction with a clear verb and object |
+| "Too long" | The full API is in the README | Move it to `docs/`; keep entry-point examples |
+| "Reads like an ad" | Adjective pile, no pain point | Replace "blazing-fast" style words with a concrete scenario |
+| "The example doesn't run" | Placeholders | Substitute a real snippet that runs when copied |
+| "I can't find how to install" | Decoration pushes install off the first two screens | Remove badges and banners; move install up |
+| "Looks cheap" | Emoji, decorative banners | Remove them; use plain text |
+| "Too casual" / "Not formal enough" | Colloquial phrasing, warm tone, coined abbreviations | Rewrite into written declarative sentences per Register |
 
-## 收尾检查
+## Final check
 
-- 只看前 200 字，能否答出「是什么 / 为什么用 / 怎么开始」？
-- 第一段无形容词堆、无 emoji、无迎宾语？
-- 全文无口语与亲切口吻、无自造缩略、无无关的附带信息？
-- 示例能直接复制运行？
-- 全文 < 300 行？（超出说明在做 docs 的事，挪出去）
+- From the first 200 words alone, can a visitor say what it is, why to use it and how to start?
+- Is the first paragraph free of adjective piles, emoji and greetings?
+- Is the whole text free of colloquial phrasing, coined abbreviations and unrelated side notes?
+- Do the examples run when copied as they are?
+- Is the README under 300 lines? Beyond that it is doing the job of the docs; move the excess out.
