@@ -8,7 +8,7 @@ Personal collection of agent skills in the [Agent Skills](https://agentskills.io
   Writes Conventional Commits messages that record the intent a diff cannot show: a tight subject, a body only when needed, and guidance for splitting a working tree into commits that can each be reviewed and reverted alone.
 
 - [`demo-recording`](demo-recording/SKILL.md)
-  Record a web app walkthrough as a 60fps mp4 with Playwright: an eased arrow cursor, per-scene captions, optional auto-zoom that follows clicks, and an optional backdrop frame. Includes a recorder library and a scene template. Content in Chinese.
+  Records an operation demo of a web app as a 60fps mp4 with Playwright: a smoothly moving arrow cursor, one caption per scene, optional zoom that follows clicks, and an optional backdrop frame. Bundles a recorder library and a scene script template.
 
 - [`pr-writing`](pr-writing/SKILL.md)
   Drafts or rewrites GitHub PR titles and descriptions as an AS IS / TO BE record of observable behavior, with an "Introduced by" section on fixes, before/after screenshots for visible UI changes, and variants for features, refactors, dependency upgrades and rollbacks.
@@ -21,4 +21,4 @@ Personal collection of agent skills in the [Agent Skills](https://agentskills.io
 
 ## Conventions
 
-Each skill is a directory named after the skill, holding a `SKILL.md` whose frontmatter carries only `name` and `description`; longer material sits in `references/`, one level below `SKILL.md`. Skills are written in English, with Chinese trigger phrases kept in the description where users are likely to say them.
+Each skill is a directory named after the skill, holding a `SKILL.md` whose frontmatter carries only `name` and `description`; longer material sits in `references/` and executable helpers in `scripts/`, both one level below `SKILL.md`. Skills are written in English, with Chinese trigger phrases kept in the description where users are likely to say them.

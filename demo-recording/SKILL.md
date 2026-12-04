@@ -1,62 +1,109 @@
 ---
 name: demo-recording
-description: 用 Playwright 驱动 Web 应用，录制带箭头光标和字幕的操作演示视频，输出 mp4。Use when the user asks to record a demo / walkthrough / operation video of a web app, or mentions "录屏"、"录一个演示视频"、"操作视频"、"デモ動画".
+description: Records an operation demo of a web app as a 60fps mp4 by driving it with Playwright, with a visible arrow cursor that moves smoothly, one caption per scene, and optional click-following zoom and backdrop frame. Use when the user asks to record a demo, walkthrough, screen recording or operation video of a web app or one of its features, or mentions "录屏", "录一个演示视频", "操作视频", "デモ動画".
 ---
 
 # Demo Recording
 
-产出：一个 mp4，按场景演示某个功能，每个场景底部有一句字幕，画面里有可见的箭头光标。到 mp4 为止；上传、嵌入文档不在本 skill 范围内。
+The output is one mp4 that demonstrates a feature scene by scene: a one-sentence caption at the bottom of each scene and a visible arrow cursor. The skill ends at the mp4; uploading it or embedding it in a document is out of scope.
 
-辅助库：`scripts/recorder.cjs`（`record()` 录制并转 mp4、生成抽帧拼图；`demo.caption/click/clickAt/moveTo/type/settle/scrollAllRight/zoomTo/zoomOut`；`backdrop()` 背景外框）。场景脚本模板：`scripts/example.cjs`。采集默认走 DevTools 协议的逐帧录屏（`capture: 'screencast'`），按帧时间戳拼成 60fps；光标动画在页面内用 `requestAnimationFrame` 跑，到位后才派发一次真实鼠标事件。需要本机有 `ffmpeg` 和 Playwright（库会依次找 `PLAYWRIGHT_MODULE`、当前目录的 `playwright`、`~/.npm/_npx` 缓存；都没有就 `npx playwright install chromium`）。
+## What is bundled
 
-## 步骤
+- `scripts/recorder.cjs` — the library. `record(options, scenario)` drives headless Chromium, records, converts to mp4 and writes a contact sheet of sampled frames.
+- `scripts/example.cjs` — the scene script template.
 
-### 1. 准备录制起点
+Requirements: `ffmpeg` and `ffprobe` on the PATH, and Playwright. The library looks for Playwright in `PLAYWRIGHT_MODULE`, then a `playwright` resolvable from the current directory, then the packages cached under `~/.npm/_npx`. If none is found, run `npx playwright install chromium` once.
 
-- 应用能在本地访问并已登录。有的项目禁止 agent 自行启动前端服务器：遵守项目规则，需要时请用户启动或明确授权。登录用项目已有的本地绕过方式，不在脚本里填真实凭据。
-- 写一个**重置脚本**，把演示数据恢复到录制起点（要演示的问题都还在、要现场创建的东西都还没建）。录制会改数据，**每录一次都先重置**。
+Two facts about how the recorder works explain most of the rules below:
 
-完成标准：重置脚本跑完后，打开页面看到的就是视频第一帧应有的状态。
+- Capture is the DevTools frame-by-frame screencast, assembled by frame timestamp into 60fps. The browser sends frames only while the picture changes.
+- The cursor is a simulated arrow animated inside the page with `requestAnimationFrame`; one real mouse event is dispatched when it arrives. Playwright's own recording draws no cursor, and real mouse events dispatched every frame make the app process hover on every frame, which drags the frame rate down.
 
-### 2. 写场景脚本
+## API
 
-复制 `scripts/example.cjs` 到一个不会被清空的目录（`/tmp` 在 WSL 重启后会丢），按需求逐个写场景：
+`record(options, scenario)` returns the mp4 path. Options:
 
-- 一个场景一句 `demo.caption()`，说清这一步演示的是什么（需求编号、功能名）。字幕语言跟观众一致。
-- 光标一律经 `demo.click()` / `demo.clickAt()` / `demo.moveTo()` / `demo.type()` 移动：库记着光标位置，每次都从当前位置沿缓动曲线连续移过去，到位停顿再操作。直接调用 `page.mouse` 或 `locator.click()` 会让光标瞬移。
-- 定位用 role / label / URL 参数，少用「第一个包含某文字的元素」。
-- 每个场景结尾留 2–4 秒停顿，让观众看清结果。
-- 镜头和外框默认都关闭，用户主动要求「缩放/聚焦/推近」或「外框/背景」时才开启对应的那一项：`record({ zoom: 1.8 })` 开启后，每次 click/type 镜头自动推近到目标（目标出了镜头才平移），每个 `caption()` 拉回全景；被点的元素点完消失（按钮执行完、菜单关闭）时也拉回全景；目标在对话框里时横向框住整个对话框；`backdrop: true` 是把成片缩小放进渐变背景，带圆角和淡阴影。缩放用 DevTools 的可视区覆盖（`Emulation.setDeviceMetricsOverride` 的 `viewport`）做：页面感知不到，点击仍用页面坐标，文字按新倍率重新渲染。别换成 body 上的 CSS transform（应用按 `clientX - rect.left` 算命中的地方会点错，例如表格选区），也别换成后期裁剪放大（逐帧录屏只给视口尺寸的像素，`deviceScaleFactor` 不会多给）。需要手动控制时用 `demo.zoomTo(locator)` / `demo.zoomOut()`。
+| Option | Default | Meaning |
+|---|---|---|
+| `out` | required | Output directory: `<name>.mp4`, `<name>-sheet.png`, and `fail.png` on failure |
+| `name` | `demo` | Output file name without extension |
+| `width`, `height` | 1920, 1080 | Viewport |
+| `locale`, `font` | `ja-JP`, `Noto Sans CJK JP` | Browser language and caption font; set both to match the audience |
+| `sheetEvery` | 5 | Seconds between contact-sheet frames; 0 disables the sheet |
+| `zoom` | 0 (off) | Camera scale, 1.5–2 when enabled |
+| `backdrop` | `false` | `true` or `{ padding, radius, colors }` |
+| `capture` | `screencast` | `playwright` is a fallback fixed at about 25fps |
 
-完成标准：每个要演示的需求都对应一个场景，且都有字幕。
+The scenario receives `demo`:
 
-### 3. 录制并检查
+| Member | Use |
+|---|---|
+| `demo.page` | The Playwright page, for navigation, waiting and locators |
+| `demo.caption(text)` | Sets the bottom caption, logs `STEP <text>`, and returns the camera to the full view |
+| `demo.click(locator)` | Waits for the element, eases the cursor to its center, pauses, clicks |
+| `demo.clickAt(x, y)` | Same for a point with no element to locate, such as blank space |
+| `demo.moveTo(x, y)` | Eases the cursor without clicking |
+| `demo.type(locator, text)` | Clicks the field and types character by character |
+| `demo.settle(ms)` | Blurs the focused element and parks the cursor at the bottom right, so tooltips disappear |
+| `demo.scrollAllRight()` | Scrolls every horizontally scrollable container to its right edge |
+| `demo.zoomTo(locator)`, `demo.zoomOut()` | Manual camera control |
+| `demo.sleep(ms)` | Pause |
+
+## Steps
+
+### 1. Prepare the starting state
+
+- The app is reachable locally and logged in. Some projects forbid an agent from starting the frontend server: follow the project's rule and ask the user to start it or to authorize it. Log in through the project's existing local bypass; real credentials do not go into the script.
+- Write a **reset script** that restores the demo data to the recording start: the problems to be demonstrated still exist, and whatever will be created on camera does not exist yet. Recording changes the data, so **reset before every take**.
+
+Done when: after the reset script runs, opening the page shows exactly what the first frame of the video should show.
+
+### 2. Write the scene script
+
+Copy `scripts/example.cjs` to a directory that persists (`/tmp` is cleared on reboot, and on every WSL restart), point its `RECORDER` path at this skill's `scripts/recorder.cjs`, and write the scenes one by one:
+
+- One `demo.caption()` per scene, saying what this step demonstrates (requirement number, feature name). The caption language matches the audience.
+- Move the cursor only through `demo.click()`, `demo.clickAt()`, `demo.moveTo()` and `demo.type()`. The library remembers the cursor position and eases from it every time, pausing on arrival before acting. Calling `page.mouse` or `locator.click()` directly makes the cursor teleport.
+- Locate by role, label or URL parameter rather than "the first element containing this text".
+- End each scene with a 2–4 second pause so the viewer can read the result.
+- Close dropdowns, multi-selects and popup menus with `page.keyboard.press('Escape')`, not by clicking a title or blank space, which looks like aimless clicking in the video. Test Escape once first: it should not close the surrounding dialog, and the selected value should remain.
+
+Zoom and backdrop are both off by default. Enable one only when the user asks for it ("zoom", "focus", "push in"; "frame", "background"):
+
+- `record({ zoom: 1.8 })`: each click or type pushes the camera in on the target, panning only when the target is outside the current view; each `caption()` returns to the full view, as does a click whose target disappears afterwards (a button that finishes, a menu that closes). A target inside a dialog is framed to the dialog's full width.
+- `record({ backdrop: true })`: the finished video is scaled down onto a gradient background with rounded corners and a soft shadow.
+
+Zoom is done with the DevTools viewport override (`Emulation.setDeviceMetricsOverride` with `viewport`): the page cannot detect it, clicks still use page coordinates, and text is re-rendered at the new scale. Two alternatives look equivalent and are not. A CSS transform on `body` breaks hit-testing wherever the app computes `clientX - rect.left`, such as table selection. Cropping and enlarging afterwards has no extra pixels to work with, because the screencast delivers frames at viewport size regardless of `deviceScaleFactor`.
+
+Done when: every requirement to be demonstrated has a scene, and every scene has a caption.
+
+### 3. Record and inspect
 
 ```bash
-node <场景脚本>.cjs
+node <scene-script>.cjs
 ```
 
-- 失败时：读 `<out>/fail.png` 和终端里最后一行 `STEP`，修脚本，**先重置数据**再录。
-- 成功时：读 `<out>/<name>-sheet.png`（每 5 秒一帧的拼图）。拼图太小看不清的细节，用 `node scripts/recorder.cjs frame <mp4> <秒> [w:h:x:y]` 取单帧放大看。
+- On failure: read `<out>/fail.png` and the last `STEP` line in the terminal, fix the script, **reset the data**, record again.
+- On success: read `<out>/<name>-sheet.png`, the contact sheet with one frame every 5 seconds. For details too small to see there, extract a single frame: `node scripts/recorder.cjs frame <mp4> <seconds> [w:h:x:y]`.
 
-完成标准：每个场景的关键画面都确认过——字幕正确、目标状态出现（按钮、标记、结果）、没有提示框或其他元素遮挡、光标停在合理位置。
+Done when: the key frame of every scene has been checked — the caption is correct, the target state is present (button, marker, result), no tooltip or other element covers it, and the cursor rests in a sensible place.
 
-### 4. 交付
+### 4. Deliver
 
-把 mp4 交给用户，附一句场景清单（每个场景演示了什么）。用户对画面有意见时改脚本重录，不要手工剪辑。
+Hand the mp4 to the user with a one-line scene list (what each scene demonstrates). When the user has comments on the picture, change the script and record again; do not edit the video by hand.
 
-## 常见问题
+## Troubleshooting
 
-按现象查：
+By symptom:
 
-- **提示框挡住内容**：点完图标按钮后焦点和光标还停在按钮上。点完调用 `demo.settle()`，或把光标移到画面空白处。
-- **点了切换型标签反而把面板关掉**：标签已经打开时再点会切走。先检查目标内容是否可见，不可见才点。
-- **宽表格最右一列被截、列内角标看不见**：调用 `demo.scrollAllRight()`，或加大视口。
-- **视频里出现没有意义的点击**：下拉框、多选框、弹出菜单选完后不会自动收起，用「点标题、点空白处」来关它们，看起来就像乱点；下一个控件又可能被下拉层挡住。改用 `page.keyboard.press('Escape')` 只关弹出层。按之前先实测一次：确认 Esc 不会把外层的对话框一起关掉，已选的值也还在。
-- **批量操作只作用于一行**：之前点过的单元格仍处于选中状态，操作按「选中范围」执行。先点空白处、按 Escape 取消选择。
-- **点到了面包屑等同名文字**：文字匹配命中了别的元素。改用 role / label，或直接用 URL 参数打开目标页签。
-- **滚动容器里的卡片互相重叠**：无头浏览器在容器内滚动后偶有绘制错位。加大视口高度，避免滚动。
-- **帧率看起来低**：先用 `DEMO_FPS_STATS=1 node <脚本>` 看 `GAPS`（动画期间相邻帧间隔，60fps 应集中在 `<=20ms`）。别用 `mpdecimate` 数唯一帧：小光标移动会被它当成重复帧，数出来偏低。真的掉帧时，检查场景里是否绕过库逐帧派发了鼠标事件（应用每帧处理悬停会拖慢渲染）；`capture: 'playwright'` 固定约 25fps，只作兜底。
-- **第一次打开页面超时**：开发服务器冷启动编译慢，第一个等待给 60–90 秒。
-- **镜头缩放动画不够顺**：镜头每一步都要经过一次 CDP 往返，约 40 帧；`DEMO_FPS_STATS=1` 看 GAPS。光标和页面动画不受影响，仍是 60 帧。
-- **光标瞬移或看不到**：Playwright 录屏不画系统光标，库注入的是模拟光标，只跟随鼠标事件。场景里绕过库直接用 `page.mouse.move` / `locator.click()` 会出现跳变；换回 `demo.moveTo` / `demo.click`。翻页后模拟光标会在下一次移动时从原位置出现。
+- **A tooltip covers the content.** Focus and cursor are still on the icon button that was just clicked. Call `demo.settle()` afterwards, or move the cursor to blank space.
+- **Clicking a toggle-style tab closes the panel.** The tab was already open, and clicking it again switches away. Check whether the target content is visible and click only when it is not.
+- **The rightmost column of a wide table is cut off, or a badge inside a column is not visible.** Call `demo.scrollAllRight()`, or enlarge the viewport.
+- **The next control is covered by a dropdown layer.** A dropdown, multi-select or popup menu stays open after a choice. Press Escape (see step 2).
+- **A batch operation affects only one row.** A previously clicked cell is still selected, and the operation applies to "the selection". Click blank space and press Escape to clear the selection first.
+- **A click lands on a breadcrumb or another element with the same text.** Text matching hit the wrong element. Use role or label, or open the target tab directly with a URL parameter.
+- **Cards in a scroll container overlap.** Headless browsers occasionally paint incorrectly after scrolling inside a container. Increase the viewport height so no scrolling is needed.
+- **The frame rate looks low.** Run `DEMO_FPS_STATS=1 node <script>` and read `GAPS`, the intervals between adjacent frames during animation; at 60fps they concentrate in `<=20ms`. Do not count unique frames with `mpdecimate`: it treats small cursor movements as duplicates and reports too few. When frames really are dropped, check whether a scene bypasses the library and dispatches mouse events every frame. `capture: 'playwright'` is fixed at about 25fps and is only a fallback.
+- **Camera zoom is less smooth than the cursor.** Each camera step costs one CDP round trip, about 40 frames per second; `GAPS` shows it. Cursor and page animations are unaffected and stay at 60.
+- **The first page load times out.** The dev server compiles slowly on a cold start. Give the first wait 60–90 seconds.
+- **The cursor teleports or is missing.** The simulated cursor follows only the library's moves and real mouse events, so `page.mouse.move` or `locator.click()` in a scene causes jumps; switch back to `demo.moveTo` and `demo.click`. After a page navigation the cursor reappears at its previous position on the next move.
