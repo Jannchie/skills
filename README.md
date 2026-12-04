@@ -1,23 +1,24 @@
 # Skills
 
-Personal skill collection for reusable Codex workflows.
+Personal collection of agent skills in the [Agent Skills](https://agentskills.io/specification) format, usable from Claude Code, Codex and other agents that load `SKILL.md`.
 
 ## Included Skills
 
-- `commit-writing`
-  Write Conventional Commits–conformant git commit messages. Keeps the subject tight, only adds a body when the diff alone can't explain intent, and guides splitting working trees into reviewable / revertable commits.
+- [`commit-writing`](commit-writing/SKILL.md)
+  Writes Conventional Commits messages that record the intent a diff cannot show: a tight subject, a body only when needed, and guidance for splitting a working tree into commits that can each be reviewed and reverted alone.
 
-- `demo-recording`
+- [`demo-recording`](demo-recording/SKILL.md)
   Record a web app walkthrough as a 60fps mp4 with Playwright: an eased arrow cursor, per-scene captions, optional auto-zoom that follows clicks, and an optional backdrop frame. Includes a recorder library and a scene template. Content in Chinese.
 
-- `pnpm-monorepo-trusted-publishing`
-  Set up and debug pnpm workspace monorepo releases to npm with GitHub Actions, Trusted Publisher, and provenance.
+- [`pr-writing`](pr-writing/SKILL.md)
+  Drafts or rewrites GitHub PR titles and descriptions as an AS IS / TO BE record of observable behavior, with an "Introduced by" section on fixes, before/after screenshots for visible UI changes, and variants for features, refactors, dependency upgrades and rollbacks.
 
-- `ppo-design-principles`
-  Design or review PPO training setups for simulation competitions and game agents around six scale-first principles (environment, action space, observation/features, model, reward, opponent), plus stabilization tips (BC init, Net2Net, batch/env count, ref KL, entropy). Content in Chinese.
+- [`readme-writing`](readme-writing/SKILL.md)
+  Writes or rewrites a project README for a visitor who decides in ten seconds: identity, the reason to choose the project and a minimal runnable example first; API dumps, marketing language and decoration moved out.
 
-- `pr-writing`
-  Draft or rewrite GitHub PR descriptions. Defaults to an AS IS / TO BE structure so reviewers can quickly tell what is broken today and what this PR changes, with variants for features, refactors, dependency bumps, and rollbacks.
+- [`rl-design-principles`](rl-design-principles/SKILL.md)
+  Designs, reviews and debugs RL and imitation-learning training for game agents and simulation competitions. Starts with route selection (rules or search, replay BC, BC plus RL, from-scratch self-play), then eight principles (environment, action space, observation, model, reward, opponents, replay data, evaluation), with references on imitation, training stability, evaluation, algorithms beyond PPO, and champion case studies from Kaggle simulation competitions.
 
-- `readme-writing`
-  Write or rewrite a project README that converts a 10-second visitor into a user. Front-loads identity → value → minimum-runnable example; cuts marketing fluff, premature API dumps, and decorative TOCs.
+## Conventions
+
+Each skill is a directory named after the skill, holding a `SKILL.md` whose frontmatter carries only `name` and `description`; longer material sits in `references/`, one level below `SKILL.md`. Skills are written in English, with Chinese trigger phrases kept in the description where users are likely to say them.
