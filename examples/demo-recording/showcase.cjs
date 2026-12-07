@@ -3,7 +3,7 @@
 //   node showcase.cjs [lang]        -> out/<lang>/demo-recording-showcase.mp4
 //
 // The video is three takes joined end to end, because zoom and backdrop are options of a whole take:
-// A (defaults) shows the cursor, captions and helpers, B adds zoom, C adds the backdrop.
+// A (defaults) shows the cursor, captions, spotlight and helpers, B adds zoom, C adds the backdrop.
 
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
@@ -72,6 +72,15 @@ async function takeA(d) {
   await d.click(dialog.getByRole('button', { name: A.chips.beta }))
   await d.click(dialog.getByRole('button', { name: A.newDialog.submit }))
   await d.sleep(2800)
+
+  await d.caption(C.spotlight)
+  await d.sleep(600)
+  await d.spotlight(p.locator('.card', { has: p.locator('#stat-count') }))
+  await d.sleep(1800)
+  await d.spotlight(p.locator('tbody tr').first().locator('td').nth(1))
+  await d.sleep(1800)
+  await d.spotlight(p.locator('#chart'))
+  await d.sleep(1800)
 
   await d.caption(C.fps)
   await d.click(p.getByRole('button', { name: A.refresh }))

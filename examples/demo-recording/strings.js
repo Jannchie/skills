@@ -8,7 +8,7 @@ const STRINGS = {
     title: {
       kicker: 'Agent Skill',
       tagline: '让 agent 把 Web 应用的操作录成演示视频',
-      chips: ['60fps mp4', '平滑的箭头光标', '每个场景一句字幕', '镜头跟随点击', '背景外框'],
+      chips: ['60fps mp4', '平滑的箭头光标', '每个场景一句字幕', '聚光高亮', '镜头跟随点击', '背景外框'],
       foot: '适用于 Claude Code、Codex 等读取 SKILL.md 的 agent',
     },
     app: {
@@ -55,6 +55,7 @@ const STRINGS = {
       intro: '这段视频由 demo-recording skill 录制：agent 写场景脚本，Playwright 操作页面',
       cursor: '箭头光标：从上一个位置平滑移动到目标，停顿一下再点击',
       type: 'demo.type()：逐字输入，打字过程也录进画面',
+      spotlight: 'demo.spotlight()：高亮要看的元素，其余部分盖上暗色遮罩',
       fps: '60fps 采集：页面自身的动画同样流畅',
       settle: 'demo.settle()：取消焦点、移开光标，提示框不再遮挡画面',
       scroll: 'demo.scrollAllRight()：把宽表格最右侧的列滚进画面',
@@ -76,7 +77,7 @@ const STRINGS = {
     title: {
       kicker: 'Agent Skill',
       tagline: 'Web アプリの操作を、エージェントがデモ動画にする',
-      chips: ['60fps mp4', 'なめらかな矢印カーソル', 'シーンごとに字幕', 'クリックに追従するズーム', '背景フレーム'],
+      chips: ['60fps mp4', 'なめらかなカーソル', 'シーンごとに字幕', 'スポットライト', 'クリック追従ズーム', '背景フレーム'],
       foot: 'Claude Code、Codex など SKILL.md を読むエージェントで利用可能',
     },
     app: {
@@ -123,6 +124,7 @@ const STRINGS = {
       intro: 'この動画は demo-recording skill で録画：エージェントがスクリプトを書き、Playwright がページを操作',
       cursor: '矢印カーソル：前の位置から目標までなめらかに移動し、一拍おいてクリック',
       type: 'demo.type()：一文字ずつ入力し、タイピングの様子も映す',
+      spotlight: 'demo.spotlight()：見せたい要素をハイライトし、それ以外を暗くする',
       fps: '60fps でキャプチャ：ページ自体のアニメーションもなめらか',
       settle: 'demo.settle()：フォーカスを外してカーソルを退避、ツールチップが画面を隠さない',
       scroll: 'demo.scrollAllRight()：横に長い表の右端の列まで表示',
