@@ -12,7 +12,7 @@ The output is one mp4 that demonstrates a feature scene by scene: a one-sentence
 - `scripts/recorder.cjs` — the library. `record(options, scenario)` drives headless Chromium, records, converts to mp4 and writes a contact sheet of sampled frames.
 - `scripts/example.cjs` — the scene script template.
 
-Requirements: `ffmpeg` and `ffprobe` on the PATH, and Playwright. The library looks for Playwright in `PLAYWRIGHT_MODULE`, then a `playwright` resolvable from the current directory, then the packages cached under `~/.npm/_npx`. If none is found, run `npx playwright install chromium` once.
+Requirements: `ffmpeg` and `ffprobe` on the PATH, and Playwright. The library looks for Playwright in `PLAYWRIGHT_MODULE`, then a `playwright` resolvable from the current directory, then the packages in npm's npx cache (`~/.npm/_npx`, or `%LOCALAPPDATA%\npm-cache\_npx` on Windows). If none is found, run `npx playwright install chromium` once.
 
 Two facts about how the recorder works explain most of the rules below:
 

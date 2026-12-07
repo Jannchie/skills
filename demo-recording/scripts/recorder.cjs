@@ -19,8 +19,12 @@ const path = require('node:path')
  */
 function loadPlaywright() {
   const candidates = [process.env.PLAYWRIGHT_MODULE, 'playwright']
-  const npxRoot = path.join(require('node:os').homedir(), '.npm/_npx')
-  if (fs.existsSync(npxRoot)) {
+  // npm 缓存目录：POSIX 是 ~/.npm，Windows 是 %LOCALAPPDATA%\npm-cache
+  const npxRoots = [path.join(require('node:os').homedir(), '.npm/_npx')]
+  if (process.env.LOCALAPPDATA) {
+    npxRoots.push(path.join(process.env.LOCALAPPDATA, 'npm-cache/_npx'))
+  }
+  for (const npxRoot of npxRoots.filter(root => fs.existsSync(root))) {
     for (const dir of fs.readdirSync(npxRoot)) {
       candidates.push(path.join(npxRoot, dir, 'node_modules/playwright'))
     }
