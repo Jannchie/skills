@@ -128,6 +128,9 @@ async function record(options, scenario) {
   const page = await context.newPage()
   const screencast = capture === 'screencast' ? await startScreencast(context, page, rawDir, width, height) : null
 
+  // 首个字幕出现时已收到的帧数与时刻：此前是准备过程（打开页面、等待加载），不进成片
+  let setupEnd = null
+
   // 记住光标位置：每次移动都从这里出发，画面里的光标始终是连续的，不会瞬移
   const cursor = { x: width / 2, y: height / 2 }
 
@@ -275,6 +278,11 @@ async function record(options, scenario) {
         }
         el.textContent = t
       }, [text, font, cam])
+      if (screencast && !setupEnd) {
+        // 等带字幕的这一帧送达再记录，成片的第一帧就是它
+        await sleep(150)
+        setupEnd = { index: screencast.count(), at: Date.now() / 1000 }
+      }
     },
     /** 等元素可见并滚入视口，光标缓动到元素中心、停一下再点，观众才看得清点了哪里。 */
     async click(locator, pause = 500) {
@@ -328,7 +336,7 @@ async function record(options, scenario) {
     await browser.close().catch(() => {})
     throw err
   }
-  const frames = screencast ? await screencast.stop() : null
+  const frames = screencast ? dropSetup(await screencast.stop(), setupEnd) : null
   await context.close()
   await browser.close()
 
@@ -382,17 +390,34 @@ async function startScreencast(context, page, dir, width, height) {
     // 先回执再写盘：浏览器收到回执才推下一帧，写盘拖慢回执会直接压低帧率
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
     const file = path.join(dir, `${String(frames.length).padStart(6, '0')}.jpg`)
-    frames.push({ file, timestamp: metadata.timestamp })
+    frames.push({ file, timestamp: metadata.timestamp, arrived: Date.now() / 1000 })
     writes.push(fs.promises.writeFile(file, Buffer.from(data, 'base64')))
   })
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, maxWidth: width, maxHeight: height, everyNthFrame: 1 })
   return {
+    count: () => frames.length,
     async stop() {
       await cdp.send('Page.stopScreencast').catch(() => {})
       await Promise.all(writes)
       return frames
     },
   }
+}
+
+/**
+ * 去掉首个字幕之前的帧，成片从首个字幕出现的那一刻开始。
+ * 静止时浏览器不推帧，所以那一刻的画面就是此前收到的最后一帧；它的时间戳改成那一刻，
+ * 按「下一帧的到达时刻 − 那一刻」折算，不依赖帧时间戳与本机时钟同源。
+ */
+function dropSetup(frames, setupEnd) {
+  if (!setupEnd || setupEnd.index < 1) {
+    return frames
+  }
+  const kept = frames.slice(setupEnd.index - 1)
+  if (kept.length > 1) {
+    kept[0] = { ...kept[0], timestamp: kept[1].timestamp - Math.max(0.001, kept[1].arrived - setupEnd.at) }
+  }
+  return kept
 }
 
 /** 按每帧的真实时间戳拼成固定 60fps 的 H.264 mp4：两帧之间的空档用前一帧补齐，节奏与录制时一致。 */

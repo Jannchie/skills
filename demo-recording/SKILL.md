@@ -39,7 +39,7 @@ The scenario receives `demo`:
 | Member | Use |
 |---|---|
 | `demo.page` | The Playwright page, for navigation, waiting and locators |
-| `demo.caption(text)` | Sets the bottom caption, logs `STEP <text>`, and returns the camera to the full view |
+| `demo.caption(text)` | Sets the bottom caption, logs `STEP <text>`, and returns the camera to the full view. The first call is where the video starts |
 | `demo.click(locator)` | Waits for the element, eases the cursor to its center, pauses, clicks |
 | `demo.clickAt(x, y)` | Same for a point with no element to locate, such as blank space |
 | `demo.moveTo(x, y)` | Eases the cursor without clicking |
@@ -63,6 +63,7 @@ Done when: after the reset script runs, opening the page shows exactly what the 
 Copy `scripts/example.cjs` to a directory that persists (`/tmp` is cleared on reboot, and on every WSL restart), point its `RECORDER` path at this skill's `scripts/recorder.cjs`, and write the scenes one by one:
 
 - One `demo.caption()` per scene, saying what this step demonstrates (requirement number, feature name). The caption language matches the audience.
+- Put navigation, login and the wait for the first page before the first `demo.caption()`. The video starts at that caption and everything recorded earlier is dropped, so the viewer never sees a blank page loading. (The `capture: 'playwright'` fallback keeps those frames.)
 - Move the cursor only through `demo.click()`, `demo.clickAt()`, `demo.moveTo()` and `demo.type()`. The library remembers the cursor position and eases from it every time, pausing on arrival before acting. Calling `page.mouse` or `locator.click()` directly makes the cursor teleport.
 - Locate by role, label or URL parameter rather than "the first element containing this text".
 - End each scene with a 2–4 second pause so the viewer can read the result.
