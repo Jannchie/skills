@@ -43,7 +43,7 @@ The scenario receives `demo`:
 | `demo.click(locator)` | Waits for the element, eases the cursor to its center, pauses, clicks |
 | `demo.clickAt(x, y)` | Same for a point with no element to locate, such as blank space |
 | `demo.moveTo(x, y)` | Eases the cursor without clicking |
-| `demo.type(locator, text)` | Clicks the field and types character by character |
+| `demo.type(locator, text, { duration })` | Clicks the field and types character by character. `duration` is the time for the whole text in ms, so long and short text take the same screen time; without it each character takes 60 ms (`{ delay }` or a bare number changes that) |
 | `demo.spotlight(locator)`, `demo.clearSpotlight()` | Dims everything except the element; `{ padding, radius, opacity }` adjust the lit area and the shade |
 | `demo.settle(ms)` | Blurs the focused element and parks the cursor at the bottom right, so tooltips disappear |
 | `demo.scrollAllRight()` | Scrolls every horizontally scrollable container to its right edge |

@@ -389,10 +389,25 @@ async function record(options, scenario) {
         }
       }
     },
-    /** 点中输入框后逐字输入，视频里能看到打字过程。 */
-    async type(locator, text, delay = 60) {
+    /**
+     * 点中输入框后逐字输入，视频里能看到打字过程。
+     *
+     * @param {import('playwright').Locator} locator 输入框。
+     * @param {string} text 要输入的文本。
+     * @param {number|{duration?: number, delay?: number}} [pace] { duration } 指定整段输入的总时长（毫秒）：
+     *   文本长就打得快，不同长度、不同语言的文本占用同样的画面时间。{ delay } 或直接传数字指定每个字符的间隔，默认 60。
+     */
+    async type(locator, text, pace = {}) {
       await demo.click(locator)
-      await locator.pressSequentially(text, { delay })
+      const { duration, delay = 60 } = typeof pace === 'number' ? { delay: pace } : pace
+      const chars = [...text]
+      const step = duration === undefined ? delay : duration / chars.length
+      // 按「第 n 个字符应在什么时刻打完」来等待：每个字符自身的输入耗时不会累加进总时长
+      const started = Date.now()
+      for (const [index, char] of chars.entries()) {
+        await locator.pressSequentially(char)
+        await sleep(Math.max(0, started + (index + 1) * step - Date.now()))
+      }
     },
     /** 按钮获得焦点或被悬停会弹出提示框挡住画面：取消焦点、把光标缓动到给定位置（默认右下角）再等动画结束。 */
     async settle(ms = 800, at = [width - 40, height - 40]) {
