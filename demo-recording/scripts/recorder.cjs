@@ -479,7 +479,8 @@ function backdrop(input, output, { padding = 0.05, radius = 18, colors = ['#eef2
 /** 每隔 every 秒取一帧拼成 4 列的拼图，一眼检查每个场景是否如预期。 */
 function contactSheet(video, output, every = 5) {
   const duration = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video]).toString().trim())
-  const rows = Math.max(1, Math.ceil(duration / every / 4))
+  // fps=1/every 实际输出 round(duration / every) 帧；按它算行数，不然末尾会多出一整行黑格
+  const rows = Math.max(1, Math.ceil(Math.round(duration / every) / 4))
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-vf', `fps=1/${every},scale=640:-1,tile=4x${rows}`, '-frames:v', '1', output])
 }
 
