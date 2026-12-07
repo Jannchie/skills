@@ -8,7 +8,7 @@ Personal collection of agent skills in the [Agent Skills](https://agentskills.io
   Writes Conventional Commits messages that record the intent a diff cannot show: a tight subject, a body only when needed, and guidance for splitting a working tree into commits that can each be reviewed and reverted alone.
 
 - [`demo-recording`](demo-recording/SKILL.md)
-  Records an operation demo of a web app as a 60fps mp4 with Playwright: a smoothly moving arrow cursor, one caption per scene, optional zoom that follows clicks, and an optional backdrop frame. Bundles a recorder library and a scene script template.
+  Records an operation demo of a web app as a 60fps mp4 with Playwright: a smoothly moving arrow cursor, one caption per scene, a spotlight that dims everything but one element, optional zoom that follows clicks, and an optional backdrop frame. Bundles a recorder library and a scene script template.
 
 - [`pr-writing`](pr-writing/SKILL.md)
   Drafts or rewrites GitHub PR titles and descriptions as an AS IS / TO BE record of observable behavior, with an "Introduced by" section on fixes, before/after screenshots for visible UI changes, and variants for features, refactors, dependency upgrades and rollbacks.

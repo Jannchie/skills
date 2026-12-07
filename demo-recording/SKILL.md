@@ -1,6 +1,6 @@
 ---
 name: demo-recording
-description: Records an operation demo of a web app as a 60fps mp4 by driving it with Playwright, with a visible arrow cursor that moves smoothly, one caption per scene, and optional click-following zoom and backdrop frame. Use when the user asks to record a demo, walkthrough, screen recording or operation video of a web app or one of its features, or mentions "录屏", "录一个演示视频", "操作视频", "デモ動画".
+description: Records an operation demo of a web app as a 60fps mp4 by driving it with Playwright, with a visible arrow cursor that moves smoothly, one caption per scene, a spotlight that dims everything except one element, and optional click-following zoom and backdrop frame. Use when the user asks to record a demo, walkthrough, screen recording or operation video of a web app or one of its features, or mentions "录屏", "录一个演示视频", "操作视频", "デモ動画".
 ---
 
 # Demo Recording
@@ -44,6 +44,7 @@ The scenario receives `demo`:
 | `demo.clickAt(x, y)` | Same for a point with no element to locate, such as blank space |
 | `demo.moveTo(x, y)` | Eases the cursor without clicking |
 | `demo.type(locator, text)` | Clicks the field and types character by character |
+| `demo.spotlight(locator)`, `demo.clearSpotlight()` | Dims everything except the element; `{ padding, radius, opacity }` adjust the lit area and the shade |
 | `demo.settle(ms)` | Blurs the focused element and parks the cursor at the bottom right, so tooltips disappear |
 | `demo.scrollAllRight()` | Scrolls every horizontally scrollable container to its right edge |
 | `demo.zoomTo(locator)`, `demo.zoomOut()` | Manual camera control |
@@ -67,6 +68,7 @@ Copy `scripts/example.cjs` to a directory that persists (`/tmp` is cleared on re
 - Move the cursor only through `demo.click()`, `demo.clickAt()`, `demo.moveTo()` and `demo.type()`. The library remembers the cursor position and eases from it every time, pausing on arrival before acting. Calling `page.mouse` or `locator.click()` directly makes the cursor teleport.
 - Locate by role, label or URL parameter rather than "the first element containing this text".
 - End each scene with a 2–4 second pause so the viewer can read the result.
+- When the point of a scene is something no click lands on (a number that changed, a new row, a warning), call `demo.spotlight(locator)` on it. Calling it again moves the lit area to the next element, and the next `demo.caption()` clears it. It moves neither the camera nor the cursor, so use it in the full view or after `demo.zoomTo()`, and move the cursor away first if it rests on the element. One or two per video keep their effect; a spotlight in every scene stops meaning "look here".
 - Close dropdowns, multi-selects and popup menus with `page.keyboard.press('Escape')`, not by clicking a title or blank space, which looks like aimless clicking in the video. Test Escape once first: it should not close the surrounding dialog, and the selected value should remain.
 
 Zoom and backdrop are both off by default. Enable one only when the user asks for it ("zoom", "focus", "push in"; "frame", "background"):

@@ -89,6 +89,61 @@ function installCursor(svg) {
   })
 }
 
+const SPOTLIGHT_MS = 350
+
+/** 在页面里把聚光高亮对准 target；已有高亮时只换目标，亮区带过渡移过去。 */
+function installSpotlight(target, { padding, radius, opacity, ms }) {
+  const shade = alpha => `0 0 0 200vmax rgba(15,23,42,${alpha})`
+  let state = window.__demoSpotlight
+  if (!state) {
+    const el = document.createElement('div')
+    el.style.cssText = `position:fixed;z-index:2147483645;left:0;top:0;pointer-events:none;box-shadow:${shade(0)}`
+    document.documentElement.appendChild(el)
+    state = window.__demoSpotlight = {
+      el,
+      clear() {
+        window.__demoSpotlight = null
+        el.style.transition = `box-shadow ${ms}ms ease`
+        el.style.boxShadow = shade(0)
+        setTimeout(() => el.remove(), ms)
+      },
+    }
+    // 每帧对齐元素：容器滚动、布局变化时亮区跟着走；位置没变就不写样式，不产生新画面
+    const track = () => {
+      if (window.__demoSpotlight !== state) {
+        return
+      }
+      if (!state.target.isConnected) {
+        state.clear()
+        return
+      }
+      const rect = state.target.getBoundingClientRect()
+      const box = [rect.left - state.padding, rect.top - state.padding, rect.width + 2 * state.padding, rect.height + 2 * state.padding].map(Math.round)
+      if (box.join() !== state.box) {
+        state.box = box.join()
+        Object.assign(el.style, { left: `${box[0]}px`, top: `${box[1]}px`, width: `${box[2]}px`, height: `${box[3]}px` })
+      }
+      requestAnimationFrame(track)
+    }
+    state.track = track
+  }
+  const moving = Boolean(state.target)
+  Object.assign(state, { target, padding })
+  // 首次出现只淡入遮罩；换目标时位置和大小也带过渡，过渡结束后恢复为即时跟随
+  state.el.style.transition = `box-shadow ${ms}ms ease${moving ? `, left ${ms}ms ease, top ${ms}ms ease, width ${ms}ms ease, height ${ms}ms ease, border-radius ${ms}ms ease` : ''}`
+  state.el.style.borderRadius = `${radius}px`
+  if (moving) {
+    clearTimeout(state.timer)
+    state.timer = setTimeout(() => { state.el.style.transition = `box-shadow ${ms}ms ease` }, ms)
+  }
+  else {
+    state.track()
+  }
+  // 先让浏览器按当前样式算一次，接下来改的遮罩颜色才会走过渡
+  void state.el.offsetWidth
+  state.el.style.boxShadow = shade(opacity)
+}
+
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 
@@ -127,6 +182,9 @@ async function record(options, scenario) {
   await context.addInitScript(installCursor, CURSOR_SVG)
   const page = await context.newPage()
   const screencast = capture === 'screencast' ? await startScreencast(context, page, rawDir, width, height) : null
+
+  // 页面上是否有聚光高亮：caption() 据此决定要不要先取消
+  let spotlit = false
 
   // 首个字幕出现时已收到的帧数与时刻：此前是准备过程（打开页面、等待加载），不进成片
   let setupEnd = null
@@ -251,6 +309,33 @@ async function record(options, scenario) {
         await animateCamera({ x: 0, y: 0, s: 1 })
       }
     },
+    /**
+     * 聚光高亮：元素保持原样，其余部分盖上暗色遮罩，用来指给观众看「没有被点击」的结果（变化的数字、新增的行、警告）。
+     * 遮罩是一个贴着元素的 fixed 图层加一圈极大的 box-shadow，不拦截鼠标；每帧跟随元素位置，元素被移除时自动消失。
+     * 已有高亮时再次调用，亮区平滑移到新元素。不移动镜头和光标；下一次 caption() 会自动取消。
+     *
+     * @param {import('playwright').Locator} locator 要高亮的元素。
+     * @param {object} [options]
+     * @param {number} [options.padding] 亮区比元素向外多留的像素，默认 8。
+     * @param {number} [options.radius] 亮区圆角，默认 12。
+     * @param {number} [options.opacity] 遮罩不透明度，默认 0.6。
+     */
+    async spotlight(locator, { padding = 8, radius = 12, opacity = 0.6 } = {}) {
+      await locator.waitFor({ state: 'visible', timeout: 20000 })
+      await locator.scrollIntoViewIfNeeded()
+      await locator.evaluate(installSpotlight, { padding, radius, opacity, ms: SPOTLIGHT_MS })
+      spotlit = true
+      await sleep(SPOTLIGHT_MS + 50)
+    },
+    /** 取消聚光高亮（淡出）。 */
+    async clearSpotlight() {
+      if (!spotlit) {
+        return
+      }
+      spotlit = false
+      await page.evaluate(() => window.__demoSpotlight?.clear()).catch(() => {})
+      await sleep(SPOTLIGHT_MS + 50)
+    },
     /** 光标缓动到 (x, y) 后点击，用于点空白处等没有元素可定位的场合。 */
     async clickAt(x, y, pause = 300) {
       await moveTo(x, y)
@@ -263,6 +348,7 @@ async function record(options, scenario) {
     /** 底部字幕；同时打印 STEP 日志，失败时据此定位卡在哪个场景。字幕放在一个视口大小的图层里，镜头缩放时按反向倍率摆放。 */
     async caption(text) {
       console.log('STEP', text)
+      await demo.clearSpotlight()
       await demo.zoomOut()
       await page.evaluate(([t, f, c]) => {
         let el = document.getElementById('__demo_caption')
