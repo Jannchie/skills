@@ -22,3 +22,5 @@ Personal collection of agent skills in the [Agent Skills](https://agentskills.io
 ## Conventions
 
 Each skill is a directory named after the skill, holding a `SKILL.md` whose frontmatter carries only `name` and `description`; longer material sits in `references/` and executable helpers in `scripts/`, both one level below `SKILL.md`. Skills are written in English, with Chinese trigger phrases kept in the description where users are likely to say them.
+
+`examples/` is not a skill. `examples/demo-recording/` holds the mock UI and scene script behind the `demo-recording` showcase video; `node examples/demo-recording/showcase.cjs zh` (or `ja`) records it into `examples/demo-recording/out/`.
